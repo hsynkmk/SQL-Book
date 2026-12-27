@@ -4,7 +4,7 @@
 > optimization, internals, administration, and the BI/ETL ecosystem — fluent in both SQL Server
 > and PostgreSQL.**
 
-This isn't a reference dump — it's an **ordered curriculum**. The folders are numbered `00 → 13`.
+This isn't a reference dump — it's an **ordered curriculum**. The folders are numbered `00 → 17`.
 Read them in order and each topic only relies on what came before. Every file starts with plain-
 English intuition, shows the *painful before*, then the concept in portable SQL, then the **🟦 SQL
 Server vs 🐘 PostgreSQL** differences side by side, and ends with **query challenges solved in
@@ -44,6 +44,10 @@ When the engines agree, you'll see one block. When they diverge, you'll see them
 | **11** | [Operations](11-Operations/README.md) | Backup/restore & PITR, maintenance, monitoring/diagnostics, automation, capacity |
 | **12** | [Data Warehousing, BI & Ecosystem](12-DataWarehousing-BI-and-Ecosystem/README.md) | DW design/SCD, SSIS, SSAS, SSRS, Power BI, PolyBase/FDW, dev tools, app integration |
 | **13** | [Best Practices & Interview](13-Best-Practices-and-Interview/README.md) | Best practices, anti-patterns, study plan |
+| **14** | [Schema Design Traps](14-Schema-Design-Traps/README.md) | Lists in a column, trees, flexible attributes, missing keys, money, cloned tables — and the better design |
+| **15** | [Query Recipes](15-Query-Recipes/README.md) | Ready answers: top-N, gaps & islands, running totals, calendars, text, reports, syncing, metadata |
+| **16** | [Performance in Practice](16-Performance-in-Practice/README.md) | Measured on 300,000 rows: column order, paging, joins, parameter sniffing, waits, top queries, spills, settings |
+| **17** | [Challenges](17-Challenges/README.md) | 24 tasks with expected results and full solutions |
 
 ---
 
@@ -59,6 +63,12 @@ When the engines agree, you'll see one block. When they diverge, you'll see them
    SQL Server *and* PostgreSQL."
 5. **Do the 🎯 Practice.** Each topic ends with query challenges — attempt before peeking.
 6. **Use the self-check questions** as your "ready to move on?" gate.
+
+> 🔎 **Only need an answer?** Jump to the [Query Recipes](15-Query-Recipes/README.md). **Something is slow?** Start
+> with the [Troubleshooting Routine](16-Performance-in-Practice/10.A-Troubleshooting-Routine.md).
+
+The examples were run on **SQL Server 2025** and **PostgreSQL 19**. Features that need a certain version say so. Some
+can't run on a laptop (clusters, cloud services, Enterprise features) and are marked by their context.
 
 A week-by-week roadmap lives in the [Study Plan](13-Best-Practices-and-Interview/03.Study-Plan.md).
 
@@ -79,4 +89,5 @@ anti-patterns → real-world use → **practice with full solutions** → takeaw
 ## 🤝 Contributing
 
 PRs welcome. New content must follow [TEMPLATE.md](TEMPLATE.md) and run against the shared
-[sample database](SAMPLE-DATABASE.md). Open an issue first for anything large.
+[sample database](SAMPLE-DATABASE.md). Before you open a pull request, check the links with
+`python scripts/check_links.py`. Open an issue first for anything large.

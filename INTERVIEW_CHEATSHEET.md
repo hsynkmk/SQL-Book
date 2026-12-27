@@ -66,7 +66,8 @@ COUNT(*) counts all rows; COUNT(col) skips NULLs. Most aggregates ignore NULL.
 ## 🪟 Window functions
 
 ```sql
-ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC)   -- 1,2,3 (unique)
+-- ... inside a SELECT list:
+ROW_NUMBER() OVER (PARTITION BY category_id ORDER BY unit_price DESC)   -- 1,2,3 (unique)
 RANK()       -- 1,2,2,4 (gaps)     DENSE_RANK() -- 1,2,2,3 (no gaps)
 LAG(x)/LEAD(x) OVER (ORDER BY d)   -- previous/next row
 SUM(x) OVER (ORDER BY d ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)  -- running total
@@ -91,13 +92,14 @@ WITH RECURSIVE org AS (
 
 ```sql
 -- 🐘 PostgreSQL
-INSERT INTO products (product_id, name, price) VALUES (1,'X',9.99)
-ON CONFLICT (product_id) DO UPDATE SET name=EXCLUDED.name, price=EXCLUDED.price;
+INSERT INTO stock (product_id, quantity) VALUES (5, 100)
+ON CONFLICT (product_id) DO UPDATE SET quantity = EXCLUDED.quantity;
 
--- 🟦 SQL Server
-MERGE products AS t USING (VALUES (1,'X',9.99)) AS s(id,name,price) ON t.product_id=s.id
-WHEN MATCHED THEN UPDATE SET name=s.name, price=s.price
-WHEN NOT MATCHED THEN INSERT (product_id,name,price) VALUES (s.id,s.name,s.price);
+-- 🟦 SQL Server (HOLDLOCK closes the race between "not found" and the insert)
+MERGE stock WITH (HOLDLOCK) AS t USING (VALUES (5, 100)) AS s(product_id, quantity)
+   ON t.product_id = s.product_id
+WHEN MATCHED THEN UPDATE SET quantity = s.quantity
+WHEN NOT MATCHED THEN INSERT (product_id, quantity) VALUES (s.product_id, s.quantity);
 ```
 [Upsert/Merge →](03-Modifying-Data-and-DDL/02.Upsert-and-Merge.md)
 
@@ -148,6 +150,16 @@ Read plans: 🟦 actual execution plan (SSMS) ·  🐘 EXPLAIN (ANALYZE, BUFFERS
 [SARGability →](06-Indexing-and-Performance/05.SARGability.md) ·
 [Plans →](06-Indexing-and-Performance/04.Reading-Execution-Plans.md)
 
+```text
+Column order:  = columns first, then ONE range or the ORDER BY columns. (a,b) also serves a, not b.
+Paging:        OFFSET reads all skipped rows. Keyset: 🐘 WHERE (d,id) > (…)  🟦 WHERE d > … OR (d = … AND id > …)
+Joins:         few rows + index → nested loops · many rows → hash · both sorted → merge. Wrong join = wrong row estimate.
+Sniffing:      the plan fits the first value. "Sometimes slow" → covering index, OPTION (RECOMPILE), force plan (Query Store).
+Slow server:   blocked? → waits → top queries by TOTAL cost (Query Store / pg_stat_statements) → plan → fix one thing.
+Spill:         🐘 "external merge Disk" · 🟦 warning on the sort → avoid the sort, narrower rows, then more memory.
+```
+[Performance in Practice →](16-Performance-in-Practice/README.md)
+
 **Specialized indexes:** 🟦 columnstore (analytics), full-text; 🐘 **GIN** (jsonb/arrays/FTS), **GiST**
 (spatial/ranges), **BRIN** (huge ordered tables), hash.
 [Specialized Indexes →](06-Indexing-and-Performance/08.Specialized-Indexes.md)
@@ -161,7 +173,13 @@ Read plans: 🟦 actual execution plan (SSMS) ·  🐘 EXPLAIN (ANALYZE, BUFFERS
 3NF: 2NF + no transitive dependency (non-key → non-key).   BCNF: stricter 3NF.
 Denormalize deliberately for read performance (warehouses) — trade integrity for speed.
 ```
-[Normalization →](00-Foundations/03.ER-Design-and-Normalization.md)
+```text
+Design traps:  '1,5,9' in a column → junction table · name/value pairs → columns or JSON
+               one FK column for many parents → one junction table per parent · FLOAT money → DECIMAL
+               sales_2024, sales_2025 → one table + partitioning
+```
+[Normalization →](00-Foundations/03.ER-Design-and-Normalization.md) ·
+[Schema Design Traps →](14-Schema-Design-Traps/README.md)
 
 ---
 
@@ -250,7 +268,7 @@ SELECT * FROM (SELECT *, ROW_NUMBER() OVER(PARTITION BY category_id ORDER BY uni
 -- 2. Customers with no orders (anti-join)
 SELECT c.* FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id);
 -- 3. Running revenue total by date (window)
-SELECT order_date, SUM(total) OVER(ORDER BY order_date) AS running FROM orders;
+SELECT order_date, SUM(total) OVER(ORDER BY order_date) AS running FROM daily_sales;
 -- 4. Employee → manager chain (recursive CTE) — see CTE section above
 -- 5. Idempotent upsert — see Upsert section above
 ```

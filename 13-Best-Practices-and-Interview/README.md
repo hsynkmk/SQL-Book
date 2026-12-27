@@ -19,4 +19,4 @@ Also at the repo root: the one-page [Interview Cheat Sheet](../INTERVIEW_CHEATSH
 - Walk into a SQL interview confident in both SQL Server and PostgreSQL.
 
 ---
-◀ Prev: [12 — Data Warehousing, BI & Ecosystem](../12-DataWarehousing-BI-and-Ecosystem/README.md) · ▲ [Course home](../README.md)
+◀ Prev: [12 — Data Warehousing, BI & Ecosystem](../12-DataWarehousing-BI-and-Ecosystem/README.md) · ▲ [Course home](../README.md) · ▶ Next: [14 — Schema Design Traps](../14-Schema-Design-Traps/README.md)
