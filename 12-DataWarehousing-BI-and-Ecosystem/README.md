@@ -16,7 +16,7 @@ no first-party equivalents to those products.
 | 04 | [Reporting with SSRS](04.Reporting-with-SSRS.md) | Paginated reports; 🐘 reporting options |
 | 05 | [Power BI Integration](05.Power-BI-Integration.md) | DirectQuery/Import against both engines |
 | 06 | [PolyBase, FDW & Big Data](06.PolyBase-FDW-and-Big-Data.md) | Querying external data: PolyBase vs foreign data wrappers |
-| 07 | [Dev Tools](07.Dev-Tools.md) | SSMS/ADS/SSDT/sqlcmd/bcp vs psql/pgAdmin/pg_dump |
+| 07 | [Dev Tools](07.Dev-Tools.md) | SSMS/VS Code/SSDT/sqlcmd/bcp vs psql/pgAdmin/pg_dump |
 | 08 | [Application Integration](08.Application-Integration.md) | ADO.NET/EF Core, pyodbc/psycopg, JDBC, Node; DevOps/CI-CD |
 
 ## After this module you can

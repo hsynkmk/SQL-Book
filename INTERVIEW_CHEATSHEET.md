@@ -11,7 +11,7 @@
 |------|--------------|---------------|
 | Limit rows | `SELECT TOP 10 …` / `OFFSET 10 ROWS FETCH NEXT 10 ONLY` | `LIMIT 10 OFFSET 10` |
 | Auto key | `INT IDENTITY(1,1)` | `INT GENERATED ALWAYS AS IDENTITY` / `serial` |
-| String concat | `+` or `CONCAT()` | `||` or `CONCAT()` |
+| String concat | `+`, `CONCAT()`, or `\|\|` (2025+) | `\|\|` or `CONCAT()` |
 | Null-coalesce | `ISNULL(x,y)` (2-arg) / `COALESCE` | `COALESCE(x,y)` |
 | Current time | `GETDATE()` / `SYSDATETIME()` | `now()` / `CURRENT_TIMESTAMP` |
 | String length | `LEN()` | `length()` (`char_length`) |
